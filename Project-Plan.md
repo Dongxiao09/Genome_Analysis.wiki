@@ -41,29 +41,9 @@ The blue box represents one software conducting multiple steps. The text outside
 
 # Data management
 The original raw data and large files generated from analysing will be kept in the UPPMAX project folder. The small outputs, codes, log files and so on will be kept in this GitHub repository. 
-genome_analyses/
-├── analyses
-│ ├── 01_preprocessing
-│ │ ├── trimming
-│ │ ├── fastqc_raw
-│ │ └── fastqc_trim
-│ ├── 02_genome_assembly
-│ │ ├── assembly_CANU
-│ │ └── assembly_FALCON
-│ ├── 03_structural_annotation
-│ │ └── annotation_Maker
-│ └── 04_diff_expression
-│ ...
-├── code
-│ ├── 0_gather_data.sh
-│ ├── 1_preprocessing.sh
-│ ├── 2_genome_assembly.sh
-│ └── 3_structural_annotation.sh
-│  ... 
-└── data
-│ ├── metadata
-│ ├── raw_data
-│ └── trimmed_data
+
+![image](https://user-images.githubusercontent.com/129280496/228608609-147bccf7-f2b5-455a-a3a4-eadb991ce58f.png)
+
 _Fig 2: Data structure of the repository. The ellipses indicate that not all directories or files are included in the structure._
 
 # Time Plan
