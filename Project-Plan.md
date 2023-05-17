@@ -39,6 +39,7 @@ In Fig. 1 we can see the workflow for both analyses. The genome assembled from A
 _Fig. 1: Input/output workflow diagram_
 
 The blue box represents one software conducting multiple steps. The text outside of boxes represents the data used for the analyses and its format. 
+
 *Since the Pacbio reads don't need to be trimmed, we will skip trimming process.
 
 # Data management
