@@ -9,12 +9,11 @@ To fulfill the project, two different analyses will be performed. The first one 
 |               | Analysis | Software | Expected running time |
 | ------------- | ------------- | ------------- | ------------- |
 | 1 |Genome assembly|CANU|~ 11.5h (2 cores)|
-| 2 |Genome assembly|FALCON| |
-| 3 |Removing redundance|Redundans| |
-| 4 |Polishing|Pilon| |
-| 5 |Assembly evaluation|Quast|< 15min (1 core)|
-| 6 |Repeat masking|RepeatMasker| |
-| 7 |Annotation|Maker| |
+| 2 |Removing redundance|Redundans| |
+| 3 |Polishing|Pilon| |
+| 4 |Assembly evaluation|Quast|< 15min (1 core)|
+| 5 |Repeat masking|RepeatMasker| |
+| 6 |Annotation|STAR, Braker| |
 
 _Table 1: Analysis of PacBio long DNA raw reads_
 
@@ -36,8 +35,11 @@ Additional analysis might be conducted if time allows for it. I will add it here
 # Workflow
 In Fig. 1 we can see the workflow for both analyses. The genome assembled from Analysis 1 will be used for mapping the reads from Analysis 2.
 ![image](https://user-images.githubusercontent.com/129280496/228601381-2b49f21f-d8de-471b-ba01-eb6cfaf2cd0c.png)
+
 _Fig. 1: Input/output workflow diagram_
-The blue box represents one software conducting multiple steps. The text outside of boxes represents the data used for the analyses and its format.
+
+The blue box represents one software conducting multiple steps. The text outside of boxes represents the data used for the analyses and its format. 
+*Since the Pacbio reads don't need to be trimmed, we will skip trimming process.
 
 # Data management
 The original raw data and large files generated from analysing will be kept in the UPPMAX project folder. The small outputs, codes, log files and so on will be kept in this GitHub repository. 
