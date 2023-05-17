@@ -1,0 +1,187 @@
+# Reads Quality Control
+
+- What is the structure of a FASTQ file?
+
+A reads information has 4 lines, the first line is the sequence identification and description information, starting with @, the second line is the sequence information, the third line is the + sign, and the line + in the older version of the fastq file is followed by the first line of information, In order to save memory, only the + sign is basically reserved now, and the fourth line is the base quality value. The function of this line is to record which machine and which specific position the sample is sequenced in order to distinguish different samples.
+
+- How is the quality of the data stored in the FASTQ files? How are paired reads identified?
+
+Data for downstream analysis after high-throughput sequencing is generally stored in FASTQ files. If you want to know the quality of the file, you must pass the quality check by fastQC. The number of pairs could be identified from the Per sequence GC content in fastQC result.
+
+- How is the quality of your data?
+
+Using fastqc to check the quality of the illumina files, it can be seen that the Per base sequence quality is much higher than 30, and the results are quite good. When checking the quality of RNA data, it was found that some parts were not ideal, so trimming was performed, and the results of fastqc were improved.
+
+
+- What can generate the issues you observe in your data? Can these cause any problems during subsequent analyses?
+
+In fastQC file of DNA, Deviations in the shape of the Per Sequence GC Content curve are often due to contamination of the library or a biased subset of reads (overrepresented reads). Cases where the shape is close to normal but deviates from the theoretical distribution suggest a possible systematic bias, which means our assembly genome may have library or systematic bias. 
+
+In fastQC file of RNA, the problems are obvious. In Per base sequence content, a good sample the four lines should be parallel and close together. When there is a bias in the proportion of bases in some positions, the four lines are intertwined in some positions in our trimmed results, it often prompts us to have pollution of overrepresented sequence. 
+
+# Reads preprocessing
+
+- How many reads have been discarded after trimming?
+
+99.96% in RNA.
+
+- How can this affect your future analyses and results?
+
+This step is necessary when raw data has low quality. Because in many cases, we not only need to look at the expression at the gene level, but also at the transcript level, which requires more reliable reads, and some reads may contain a large part of the adapter. if they are is processed, the quality of mapping will be affected. Of course, there may be very few reads in this part.
+
+- How is the quality of your data after trimming?
+
+Trimming improves my data significantly.
+
+- What do the LEADING, TRAILING and SLIDINGWINDOW options do?
+
+SLIDINGWINDOW: Performs sliding window pruning, cutting once the average quality within the window is below a threshold. LEADING: cut bases at the beginning of reads if the quality is below the threshold. TRAILING: Trim bases at the end of reads if below threshold quality.
+
+# Genome and Metagenome Assembly
+
+- What information can you get from the plots and reports given by the assembler (if
+you get any)?
+CANU will eventually generate multiple result files. correctedReads.fasta.gz is the reads after error correction, trimmedReads.fasta.gz is the trimmed reads, and contigs.fasta is the final assembled contigs and the files to be used for subsequent analysis. There will also be a report to record the entire Canu operation process and results.
+
+- What intermediate steps generate informative output about the assembly?
+
+Canu is divided into three steps, error correction, trimming and assembly. Each step will generate informative output about the assembly.
+
+- How many contigs do you expect? How many do you obtain?
+
+Around 700. Got 758 contigs at last. After reduced there are only 271 contigs.
+
+- What is the difference between a ‘contig’ and a ‘unitig’?
+
+A contig consists of a set of reads, a layout that includes all the reads and leaves no gaps, a multiple sequence alignment of the reads, and a consensus sequence. contigs consist of one or more unitigs.
+
+- What is the difference between a ‘contig’ and a ‘scaffold’?
+
+A contig is a continuous sequence assembled from a set of sequence fragments. In contrast, a scaffold is a portion of genomic sequence reconstructed by chaining contigs together. Moreover, contigs do not have gaps while contigs in a scaffold are separated by gaps.
+
+- What are the k-mers? What k-mer(s) should you use? What are the problems and benefits of choosing a small kmer? And a big k-mer?
+
+k-mer refers to iteratively dividing reads into sequences containing K bases. Generally, reads with a length of L can be divided into L-K+1 k-mers.
+We used the k-mer as 30. The reads generated by next-generation sequencing usually produce different read lengths. These k-mer reads are decomposed into smaller k-mers, so that the resulting smaller k-mers will represent all possible smaller k-mers in the genome. Besides, splitting k-mers into smaller ones also helps to alleviate the problem of different starting read lengths. However, for genomes of different lengths, the total number of kmers is used to estimate the genome size, the longer the genome length, the lower the error rate.
+
+- Some assemblers can include a read-correction step before doing the assembly. What is this step doing?
+
+During read correction, a consistent sequence will be selected from the overlap to replace the original noisy read.
+
+- How different do different assemblers perform for the same data?
+
+I don't think there will be a big difference among different assemblers perform for the same data. For example, MECAT2 is an assembly tool based on comparison and error correction, and its assembly speed is faster than that of Canu and Falcon of the same type. Just looking at the N50 parameters of the assembly results, the results of MECAT2 are similar to those of Canu and Falcon. Considering the completeness of BUSCO, Canu is the highest among the three. However, after a few rounds of Polish with the third-generation data and the second-generation data, it will improve to the same level as Canu.
+
+- Can you see any other letter apart from AGTC in your assembly? If so, what are those?
+
+N used to fill the gap.
+
+# Assembly evaluation
+
+- What do measures like N50, N90, etc. mean? How can they help you evaluate the quality of your assembly? Which measure is the best to summarize the quality of the assembly (N50, number of ORFs, completeness, total size, longest contig ...)
+
+N50 statistic defines assembly quality in terms of contiguity. Given a set of contigs, the N50 is defined as the sequence length of the shortest contig at 50% of the total assembly length. It can be thought of as the point of half of the mass of the distribution; the number of bases from all contigs longer than the N50 will be close to the number of bases from all contigs shorter than the N50. N75 is the same meaning with a different proportion 75%.L50: Given a set of contigs, each with its own length, the L50 is defined as count of smallest number of contigs whose length sum makes up half of genome size. L75 is the same meaning with a different proportion 75%. Obviously, the larger the N50 value, the better the assembly quality.
+I think N50 is the best one to summarize quality of the assembly.
+
+- How does your assembly compare with the reference assembly? What can have caused the differences?
+
+I didn't use reference assembly, so the four question left is NA.
+
+- Why do you think your assembly is better/worse than the public one?
+- When running metaQuast for a metagenome, it may happen that very few contigs map back to the reference genomes.
+- Is this expected?
+- Does that mean your assembly is bad? Why?
+
+# Annotation
+
+- What types of features are detected by the software? Which ones are more reliable a priori?
+
+Stop_codon, CDS, introns, exon, start_codon. exons and introns are more reliable.
+
+- How many features of each kind are detected in your contigs? Do you detect the same number of features as the authors? How do they differ?
+
+I didn't detect the same number of features as the authors. We are using one chromosome and they used whole genenome. And they use different assembler and annotation softwares.
+
+- Why is it more difficult to do the functional annotation in eukaryotic genomes?
+
+The eukaryotic genome contains a large number of repetitive sequences, and the repetitive sequence of wheat is as high as 85%. The repetition actually includes two aspects, one is low-complexity sequences (low-complexity), and the other is transposable elements (transposable elements), such as viruses, long interspersed nuclear elements (LINEs) and short interspersed nuclear elements (SINEs). In many cases, one repeated segment nests another repeated segment. A large number of repetitions bring a lot of difficulties to our annotation work. The repetition will lead to seed millions of spurious BLAST alignments, producing false evidence for gene annotations. Many transposon open reading frames (ORFs) look like true host genes to gene predictors, causing portions of transposon ORFs to be added as additional exons to gene predictions, completely corrupting the final gene annotations.
+
+- How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem?
+
+I didn't get this result from eggNomapper.
+
+- How can you evaluate the quality of the obtained functional annotation?
+
+There is a software called GenomeQC, which is a quality assessment tool for genome assembly and gene structure annotation. We also could do the homology search to see if they have difference.
+
+- How comparable are the results obtained from two different structural annotation softwares?
+I didn't use different structural annotation softwares.
+
+# Mapping
+
+- What percentage of your reads map back to your contigs? Why do you think that is?
+
+93%. It's a pretty good results. Unmapped part maybe missing in sequence.
+
+- What potential issues can cause mRNA reads not to map properly to genes in the chromosome? Do you expect this to differ between prokaryotic and eukaryotic projects?
+
+Assembly results are not 100% correct.Eukaryotes are more difficult with introns and splicing site.
+
+- What percentage of reads map to genes?
+
+68.17%.
+
+- How many reads do not map to genes? What does that mean? How does that relate to the type of sequencing data you are mapping?
+
+31.83%. Maybe it is the contamination which also appeared in fastqc results. Or it could be the mistakes from software itself.
+
+- What do you interpret from your read coverage differences across the genome?
+
+There are a lot of area are not genes. As our eukaryotic data has a lot of noncoding DNA.
+
+- Do you see big differences between replicates?
+
+It's hard to say.
+
+# Read counting
+
+- What is the distribution of the counts per gene? Are most genes expressed? How many counts would indicate that a gene is expressed?
+
+Most of counts are 0. Few of them are very high which over 10000. So that I think most genes are not expressed. I'm not sure about how many counts would indicate that a gene is expressed, but we could do the DESeq to see the results.
+
+- In the metagenomics project, the data doesn’t offer enough statistical power for a differential expression analysis. Why not? What can you still tell from the data only from the read counts?
+
+I don't have this one.
+
+
+# Expression analyses
+
+- If your expression results differ from those in the published article, why could it be?
+
+Assembly problem, as we see above that we only get one chromosome, so the results are not 100% right. After reduction, polished and masking repeats, there are too many procedures which may cause loss in data and library/system bias.
+
+- How do the different samples and replicates cluster together?
+
+leaf, stem, root cluster together, aril from musang king and aril from monthong cluster together. However there is one aril from monthong far away of all the cluster.
+
+- What effect and implications has the p-value selection in the expression results?
+
+p-value used to indicate the significance level of the differential gene. Generally we need pvalue < 0.05 and we could set the results in order of pvalue.Sometimes a subset of the p values in res will be NA (not available); This is DESeq's way of reporting that all counts for this gene were zero, and hence no test was applied. In addition, p values can be assigned NA if the gene was excluded from analysis because it contained an extreme count outlier. 
+
+- What is the q-value and how does it differ from the p-value? Which one should you use to determine if the result is statistically significant?
+
+q-value corrected value FDR, that is, multiple testing correction for the significance of differences between trials under the same conditions. Need to filter on adjusted p-values, not p-values, to obtain FDR control. 10% FDR is common because RNA-seq experiments are often exploratory and having 90% true positives in the gene set is ok. 
+
+
+- Do you need a normalization step? What would you normalize against? Does DESeq do it?
+
+Yes. There are three different methods of normalization. I used rld and vst in this project. The rlog function converts count data to a log2 scale to minimize the inter-sample variation for rows with small counts and to normalize the library size. rlog is more robust in the case of large variations in size factors. Agaist extreme or outlier results. Yes, DESeq do it.
+
+- What would you do to increase the statistical power of your expression analysis?
+
+Make dispersion plot, PCA plot and heatmap to visualize the data.
+
+- In the metagenomics project, the data doesn’t offer enough statistical power for a differential expression analysis. Why not? What can you still tell from the data?
+
+I didn't do metagenomics project.
+
