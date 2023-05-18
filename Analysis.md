@@ -35,6 +35,7 @@ There are two input data for Pilon, the genome file in FASTA format and the BAM 
 QUAST (Quality Assessment Tool for Genome Assemblies) is a genome quality assessment tool that evaluates genome assembly by calculating various indicators, including basic contig information such as N50, L50, and GC content. It will generate multiple result files, among which the report.html web page has the most comprehensive results, with pictures and data, and report.txt is the main data.A script was made and can be seen in the code page.
 
 ![3_quast_01](https://github.com/Dongxiao09/Genome_Analysis/assets/129280496/a08e0a69-b4fe-4d7e-b35a-f7723aa17b8e)
+
 _Table 3. Values from QUAST results for both raw assembly genome and polished genome._
 
 N50 statistic defines assembly quality in terms of contiguity. Given a set of contigs, the N50 is defined as the sequence length of the shortest contig at 50% of the total assembly length. It can be thought of as the point of half of the mass of the distribution; the number of bases from all contigs longer than the N50 will be close to the number of bases from all contigs shorter than the N50. N75 is the same meaning with a different proportion 75%.L50: Given a set of contigs, each with its own length, the L50 is defined as count of smallest number of contigs whose length sum makes up half of genome size. L75 is the same meaning with a different proportion 75%.
@@ -45,6 +46,12 @@ _Figure 3. the sequence length of the shortest contig of the total assembly leng
 
 ### BUSCO
 A script was made and can be seen in the code page.
+
+![BUSCO对比_01](https://github.com/Dongxiao09/Genome_Analysis/assets/129280496/c2b3c531-6fe3-4527-a5ca-1e6e4ae8388a)
+
+_Table 4. Comparison of BUSCO results with raw assembly and assembly after reduction and polishing._
+
+BUSCO is a software used to evaluate the quality of transcriptome and genome assembly. There are always some conserved sequences among similar species, and BUSCO uses these conserved sequences to compare with the assembled results to identify whether the assembled results contain these sequences.
 
 ## RNA Mapping
 ### Quality Control
@@ -110,16 +117,41 @@ _Figure 9. PCA plot showing how different samples are. standardization method is
 
 In both figures we can can see that the samples from leaf, root and stem are pretty similar and have low variance. This indicates that gene expressions are similar in these tissues. What's more, the four dots correspond to two aril from monthong and two aril from the musang king are close to each other, which means expression for those tissues are quite similar. There is also one dot corresponding to aril from monthong that is far away from all the other dots, which propably means that this sample has a high variance compared to the other samples. 
 
+![Dispersion plot](https://github.com/Dongxiao09/Genome_Analysis/assets/129280496/da31c6aa-e7ad-4594-ae68-3066516d69c0)
+
+_Figure 10. Disepersion plot: DESeq2 estimates the dispersion of each gene based on its expression level (average count of replicates within a group) and variance._
+
 ![VST_Rlog](https://github.com/Dongxiao09/Genome_Analysis/assets/129280496/f8d8b142-6713-4e43-920c-95cf701caea3)
 
-_Figure 10. Compare the results with different normalized data._
+_Figure 11. Compare the results with different normalized data._
 
 The standard deviation of the data after VST normalization is relatively stable; although the VST method seems to work best, the vertical axis in the figure is the square root of the variance (standard deviation), and it is necessary to pay attention to the real variance that may be caused by the experimental treatment. I used vst result for further analysis.
 
 ![vst-map-final](https://github.com/Dongxiao09/Genome_Analysis/assets/129280496/78f25a94-9bf0-4860-9707-657a5c6ddfcf)
 
-_Figure 11: Heatmap showing the 10 most varied genes across the samples from vst._
+_Figure 12: Heatmap showing the 10 most varied genes across the samples from vst._
 
 We can see a heatmap of the 10 genes with the highest variance in expression level. The gene g948.t1.exon7 has a dark red colour for sample SRR6040092, which corresponds to the tissue leaf. Another gene that has a dark red colour is g2090.t1.exon3 for the sample SRR6156066, which blongs to aril from the monthong cultivar. The gene g942.t1.exon2 is the only red part both appears in two aril from tge musang king cultivar.
 
-When searching on these genes in the augustus.hints.gff3 from BRAKER, the positions of these were obtained. Thereafter, the file functional_annotation.emapper.gff from eggNOGmapper was used to find the ID of these genes by searching on the positions and see if a result showed up. However, when searching on these genes in the functional_annotation.emapper.gff3 file, however nothing showed up. 
+When searching on these genes in the augustus.hints.gff3 from BRAKER, the positions of these were obtained. Thereafter, the file functional_annotation.emapper.gff from eggNOGmapper was used to find the ID of these genes by searching on the positions and see if a result showed up. However, when searching on these genes in the functional_annotation.emapper.gff3 file, nothing showed up. 
+
+So I checked all the top 10 genes in figure 11, and I found gene g1016.t1.exon1 has an ID EOY24850, which correspond to function as a WRKY transcript factor. I think this gene is related to the ripening of the fruit, since Tean Teh, Lim, Han Yong et al. mention it in the article The draft genome of tropical fruit durian (Durio zibethinus). What's more, it may also related to the odor and taste of the fruit.
+
+![res](https://github.com/Dongxiao09/Genome_Analysis/assets/129280496/8b14cb2a-fa99-4eb4-b24a-4a546d992c0b)
+
+_Figure 13. Summary of resulsts from DESeq2_
+
+![res0-downpng](https://github.com/Dongxiao09/Genome_Analysis/assets/129280496/5334b0d7-5c44-4600-9cbc-e01077b0d404)
+
+_Figure 14. total regulation result from DESeq2_
+
+Due to the results are not very idealistic, I did some extra anaylysis. I extracted the total differential analysis data as the results of two-by-two comparisons, and compared the statistical results of the gene down-regulation in the three groups of Musang King and common durian, monthong and non fruit issues, Musang King and non fruit issues. Then I found even though most of genes still have no record of function, there is a genen g2280.t1.exon1, which has ID EOY21905 and Molecular Function as a (NAC) domain-containing protein. And another one genen g272.t1.exon1 which is 
+fgenesh2_kg.2__754__ATCG00860.1 has essential function which is probably not related to photosynthesis, however the function is unclear.
+
+NAC (NAM, ATAF1/2 and CUC2) domain proteins are plant-specific transcriptional factors known to play diverse roles in various plant developmental processes. The NAC domain-containing protein is a downstream component of the ER stress- and osmotic stress-induced NRP-mediated cell-death signaling pathway. So I think genen g2280.t1.exon1 maybe related to fruit life cycle. 
+
+
+
+
+
+
