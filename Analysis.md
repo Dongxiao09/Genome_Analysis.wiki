@@ -19,7 +19,20 @@ As we can see, the quality of illumina data is pretty good so there will be no t
 
 ## Genome Assembly
 ### Canu
-Canu is a de novo whole-genome shotgun (WGS) assembler especially designed for long-read sequencing technologies. The pacbio scaffold 10 data SRR6037732 was assembled using Canu. The script is in the code page and was run with the command sbatch. The result of Cana was assembled genome, it generated a file named canu_assembly_output_01.contigs.fasta and the file will be used in futher analysis. A script was made and can be seen in the code page.
+Canu is a de novo whole-genome shotgun (WGS) assembler especially designed for long-read sequencing technologies. The pacbio scaffold 10 data SRR6037732 was assembled using Canu. The script is in the code page and was run with the command sbatch. I used two different parameters to run the assembly:
+```
+canu -p canu_assembly_output_01 -d $OUTPUT maxThreads=4 genomeSize=24.1m -pacbio-raw $INPUT
+```
+```
+#Recommended parameters from github of Canu.
+canu -p canu_assembly_output_02 -d $OUTPUT maxThreads=4 genomeSize=24.1m  corOutCoverage=200 "batOptions=-dg 3 -db 3 -dr 1 -ca 500 -cp 50" -pacbio-raw
+$INPUT
+```
+
+The result of Cana was assembled genome, it generated two files named canu_assembly_output_01.contigs.fasta and canu_assembly_output_02.contigs.fasta. The file canu_assembly_output_01.contigs.fasta will be used in futher analysis because the genome size is much closer to the referenced genome size on NCBI. Script were made and can be seen in the code page.
+
+
+
 ## Reduction
 The goal of redundans is to assist the assembly of heterozygous genomes. The input files was assembled contigs from Canu. It has different functions including Redundancy: remove redundant sequences from the initial assembly; scaffolding: use paired-end sequencing to overlap contig; gap closing: fill the N sequence in the scaffold. For the results of long-read sequencing assembly, we only need to go to the redundancy step. A script was made and can be seen in the code page.
 
